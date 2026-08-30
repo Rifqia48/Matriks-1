@@ -747,13 +747,14 @@
 </div>
 
 <script>
-    // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    // URL WEB APP GOOGLE APPS SCRIPT ANDA
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxqj5K58rEGTR4vRXOV1722Qg7cqHUIPuqjytTjBFpPtGFJiNale_nQnKfQy4XapGb5QQ/exec'; 
     
     const form = document.getElementById('student-form');
     const quizInput = document.getElementById('kuis');
     const fileName = document.getElementById('file-name');
 
+    // Menampilkan nama file yang dipilih
     quizInput.addEventListener('change', () => {
         if (quizInput.files && quizInput.files.length > 0) {
             fileName.textContent = `File dipilih: ${quizInput.files[0].name}`;
@@ -763,6 +764,7 @@
         }
     });
 
+    // Navigasi Langkah (Step)
     function nextStep(currentStep) {
         const currentDOM = document.getElementById(`step-${currentStep}`);
         const inputs = currentDOM.querySelectorAll('input[required], textarea[required]');
@@ -799,131 +801,94 @@
         }
     }
 
+    // Submit Form
     form.addEventListener('submit', async e => {
-    e.preventDefault();
+        e.preventDefault();
 
-    const reflectionFields = form.querySelectorAll('#step-2 textarea[required]');
-    const quizFile = document.getElementById('kuis');
+        const reflectionFields = form.querySelectorAll('#step-2 textarea[required]');
+        const quizFile = document.getElementById('kuis');
 
-    // Validasi refleksi
-    for (const field of reflectionFields) {
-        if (!field.value.trim()) {
-            alert("⚠️ Semua pertanyaan refleksi harus dijawab.");
-            field.focus();
+        // Validasi refleksi
+        for (const field of reflectionFields) {
+            if (!field.value.trim()) {
+                alert("⚠️ Semua pertanyaan refleksi harus dijawab.");
+                field.focus();
+                return;
+            }
+        }
+
+        // Validasi file
+        if (!quizFile.files || quizFile.files.length === 0) {
+            alert("⚠️ Silakan unggah file kuis terlebih dahulu.");
+            quizFile.focus();
             return;
         }
-    }
 
-    // Validasi file
-    if (!quizFile.files || quizFile.files.length === 0) {
-        alert("⚠️ Silakan unggah file kuis terlebih dahulu.");
-        quizFile.focus();
-        return;
-    }
+        const file = quizFile.files[0];
 
-    const file = quizFile.files[0];
+        // Batasi ukuran file (Maks 10 MB)
+        if (file.size > 10 * 1024 * 1024) {
+            alert("⚠️ Ukuran file terlalu besar. Maksimal 10 MB.");
+            return;
+        }
 
-    // Batasi ukuran file, misalnya 10 MB
-    if (file.size > 10 * 1024 * 1024) {
-        alert("⚠️ Ukuran file terlalu besar. Maksimal 10 MB.");
-        return;
-    }
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = true;
+        btn.innerText = "MENGIRIM DATA... ⏳";
 
-    const btn = document.getElementById('submit-btn');
+        try {
+            // Konversi File ke Base64
+            const fileBase64 = await fileToBase64(file);
 
-    btn.disabled = true;
-    btn.innerText = "MENGIRIM DATA... ⏳";
+            const data = {
+                nama: form.elements.nama.value,
+                absen: form.elements.absen.value,
+                ref_ordo: form.elements.ref_ordo.value,
+                ref_variabel: form.elements.ref_variabel.value,
+                ref_yakin: form.elements.ref_yakin.value,
+                ref_tindak_lanjut: form.elements.ref_tindak_lanjut.value,
+                fileName: file.name,
+                fileMimeType: file.type,
+                fileBase64: fileBase64
+            };
 
-    try {
-
-        // =========================
-        // UBAH FILE MENJADI BASE64
-        // =========================
-        const fileBase64 = await fileToBase64(file);
-
-        const data = {
-            nama: form.elements.nama.value,
-            absen: form.elements.absen.value,
-
-            ref_ordo: form.elements.ref_ordo.value,
-            ref_variabel: form.elements.ref_variabel.value,
-            ref_yakin: form.elements.ref_yakin.value,
-            ref_tindak_lanjut: form.elements.ref_tindak_lanjut.value,
-
-            fileName: file.name,
-            fileMimeType: file.type,
-            fileBase64: fileBase64
-        };
-
-        // =========================
-        // KIRIM KE APPS SCRIPT
-        // =========================
-        await fetch(scriptURL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: {
-                'Content-Type': 'text/plain;charset=utf-8'
-            },
-            body: JSON.stringify(data)
-        });
-
-        // =========================
-        // TAMPILKAN SUKSES
-        // =========================
-        form.style.display = 'none';
-
-        document.getElementById('success-msg').style.display = 'block';
-
-        document.getElementById('progress-bar').style.width = '100%';
-        document.getElementById('progress-bar').style.backgroundColor =
-            'var(--secondary)';
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(
-            '❌ Gagal mengirim data. Periksa koneksi internet dan coba lagi.'
-        );
-
-        btn.disabled = false;
-        btn.innerText = "KIRIM REFLEKSI & KUIS 🎯";
-    }
-});
-
-
-function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-
-        const reader = new FileReader();
-
-        reader.onload = () => {
-
-            // Hasilnya:
-            // data:application/pdf;base64,XXXXX
-
-            const result = reader.result;
-
-            // Ambil hanya bagian Base64
-            const base64 = result.split(',')[1];
-
-            resolve(base64);
-        };
-
-        reader.onerror = error => {
-            reject(error);
-        };
-
-        reader.readAsDataURL(file);
-    });
-}
-            .catch(error => {
-                alert('❌ Gagal mengirim! Cek koneksi internetmu dan coba klik kirim lagi.');
-                btn.disabled = false; 
-                btn.innerText = "KIRIM SEKARANG 🎯";
-                btn.style.backgroundColor = "var(--secondary)";
+            // Kirim Data ke Apps Script
+            await fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(data)
             });
+
+            // Tampilkan Pesan Sukses
+            form.style.display = 'none';
+            document.getElementById('success-msg').style.display = 'block';
+            document.getElementById('progress-bar').style.width = '100%';
+            document.getElementById('progress-bar').style.backgroundColor = 'var(--secondary)';
+
+        } catch (error) {
+            console.error(error);
+            alert('❌ Gagal mengirim data. Periksa koneksi internet dan coba lagi.');
+            btn.disabled = false;
+            btn.innerText = "KIRIM REFLEKSI & KUIS 🎯";
+        }
     });
+
+    // Helper Konversi File ke Base64
+    function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const result = reader.result;
+                const base64 = result.split(',')[1];
+                resolve(base64);
+            };
+            reader.onerror = error => reject(error);
+            reader.readAsDataURL(file);
+        });
+    }
 </script>
 
 </body>
