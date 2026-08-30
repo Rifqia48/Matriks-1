@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refleksi Diri: Matriks (Neo-Brutalism)</title>
+    <style>
+        :root { 
+            --bg: #FFF8E7; /* Cream retro */
+            --card-bg: #FFFFFF;
+            --border: #000000;
+            --primary: #FF3366; /* Hot Pink */
+            --secondary: #00E572; /* Vibrant Green */
+            --accent-blue: #3872FF; /* Electric Blue */
+            --accent-yellow: #FFDE00; /* Bright Yellow */
+            --text: #000000;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+
+        body { 
+            margin: 0; padding: 0; 
+            font-family: 'Arial Black', 'Impact', 'Segoe UI', sans-serif; 
+            background-color: var(--bg); 
+            background-image: radial-gradient(#000 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text);
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; padding: 20px; 
+        }
+
+        /* Container Kartu Utama ala Neo-Brutalism */
+        #form-container { 
+            width: 100%; max-width: 750px; 
+            background: var(--card-bg); 
+            padding: 40px; 
+            border: 4px solid var(--border); 
+            border-radius: 16px; 
+            box-shadow: 8px 8px 0px var(--border); 
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        /* Badge/Tag di atas form */
+        .badge {
+            display: inline-block;
+            background: var(--accent-blue);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 900;
+            padding: 6px 14px;
+            border: 3px solid var(--border);
+            border-radius: 50px;
+            box-shadow: 3px 3px 0px var(--border);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Progress Bar Chunky */
+        #progress-container {
+            width: 100%;
+            height: 20px;
+            background: #E0E0E0;
+            border: 3px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 3px 3px 0px var(--border);
+        }
+
+        #progress-bar { 
+            height: 100%; 
+            background: var(--accent-yellow); 
+            width: 0%; 
+            transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1); 
+            border-right: 3px solid var(--border);
+        }
+
+        .step { display: none; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .step.active { display: block; }
+        
+        @keyframes popIn { 
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); } 
+            100% { opacity: 1; transform: scale(1) translateY(0); } 
+        }
+
+        h1 { 
+            font-size: 1.8rem; 
+            margin: 0 0 10px 0; 
+            font-weight: 900; 
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+        
+        p { 
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-weight: 600;
+            color: #333; 
+            font-size: 1rem; 
+            line-height: 1.5; 
+            margin-bottom: 25px; 
+        }
+
+        /* Input ala Neo-Brutalism */
+        label {
+            font-size: 0.9rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"], input[type="number"] { 
+            width: 100%; padding: 16px; 
+            border: 3px solid var(--border); 
+            border-radius: 12px; 
+            font-size: 1.1rem; 
+            font-weight: bold;
+            outline: none; transition: 0.2s; 
+            margin-bottom: 25px; 
+            background: #FFF; 
+            box-shadow: 4px 4px 0px var(--border);
+            font-family: inherit;
+        }
+        
+        input[type="text"]:focus, input[type="number"]:focus { 
+            background: var(--accent-yellow);
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--border);
+        }
+
+        /* Tabel Refleksi Chunky */
+        .table-container { 
+            width: 100%; 
+            overflow-x: auto; 
+            margin: 20px 0 30px 0; 
+            border: 3px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 5px 5px 0px var(--border);
+            background: white;
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            text-align: left; 
+        }
+        
+        th, td { 
+            padding: 16px 12px; 
+            border: 2px solid var(--border); 
+            vertical-align: middle; 
+        }
+        
+        th { 
+            background-color: var(--accent-yellow); 
+            font-weight: 900; 
+            font-size: 0.95rem; 
+            text-transform: uppercase;
+            text-align: center;
+        }
+        
+        th:first-child { 
+            text-align: left; 
+            background-color: var(--accent-blue);
+            color: white;
+        }
+        
+        td:first-child { 
+            width: 50%; 
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 0.95rem; 
+            line-height: 1.4; 
+            font-weight: 700;
+            background: #FAFAFA;
+        }
+        
+        td:not(:first-child) { 
+            text-align: center; 
+            width: 16%; 
+            background: white;
+        }
+        
+        .emoji-header { 
+            font-size: 1.6rem; 
+            display: block; 
+            margin-bottom: 4px; 
+        }
+        
+        /* Radio Button Kotak Brutalism */
+        input[type="radio"] {
+            appearance: none; 
+            width: 32px; height: 32px;
+            border: 3px solid var(--border); 
+            border-radius: 8px;
+            outline: none; cursor: pointer; transition: 0.15s;
+            position: relative; display: inline-block;
+            background: #FFF;
+            box-shadow: 2px 2px 0px var(--border);
+        }
+        
+        input[type="radio"]:hover { 
+            background: #F0F0F0;
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px var(--border);
+        }
+
+        input[type="radio"]:checked {
+            background-color: var(--secondary); 
+            box-shadow: inset 0 0 0 2px var(--border), 2px 2px 0px var(--border);
+        }
+        
+        input[type="radio"]:checked::after {
+            content: '✔'; 
+            position: absolute; 
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2rem; 
+            font-weight: 900;
+            color: var(--border);
+        }
+
+        /* Tombol Neo-Brutalism */
+        button { 
+            width: 100%; padding: 18px; 
+            border: 3px solid var(--border); 
+            border-radius: 12px; 
+            font-size: 1.1rem; 
+            font-weight: 900; 
+            text-transform: uppercase;
+            cursor: pointer; transition: all 0.1s ease; 
+            margin-top: 10px; 
+            box-shadow: 6px 6px 0px var(--border);
+            font-family: inherit;
+        }
+        
+        .btn-next { 
+            background: var(--accent-yellow); 
+            color: var(--text); 
+        }
+        
+        .btn-submit { 
+            background: var(--secondary); 
+            color: var(--text); 
+        }
+
+        button:hover { 
+            transform: translate(2px, 2px); 
+            box-shadow: 4px 4px 0px var(--border); 
+        }
+        
+        button:active { 
+            transform: translate(6px, 6px); 
+            box-shadow: 0px 0px 0px var(--border); 
+        }
+        
+        #success-msg { 
+            text-align: center; display: none; padding: 20px 0; 
+        }
+        #success-msg h1 { 
+            font-size: 2.2rem; margin-top: 15px; color: var(--primary);
+            text-shadow: 2px 2px 0px var(--border);
+        }
+        .success-box {
+            background: var(--accent-yellow);
+            border: 3px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 6px 6px 0px var(--border);
+        }
+        .success-icon { font-size: 5rem; display: block; animation: bounce 0.6s ease; }
+        
+        @keyframes bounce { 
+            0%, 100% { transform: scale(1); } 
+            50% { transform: scale(1.2) rotate(10deg); } 
+        }
+
+        /* Jurnal refleksi berbentuk kartu */
+        .reflection-list {
+            display: grid;
+            gap: 18px;
+            margin: 20px 0 30px;
+        }
+
+        .reflection-card {
+            display: grid;
+            grid-template-columns: 58px 1fr;
+            gap: 16px;
+            padding: 18px;
+            border: 3px solid var(--border);
+            border-radius: 12px;
+            background: #FFFFFF;
+            box-shadow: 5px 5px 0 var(--border);
+        }
+
+        .question-number {
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-yellow);
+            border: 3px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 3px 3px 0 var(--border);
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+
+        .question-content label {
+            text-transform: none;
+            font-size: 1rem;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 105px;
+            resize: vertical;
+            padding: 14px;
+            border: 3px solid var(--border);
+            border-radius: 10px;
+            background: #FFF;
+            box-shadow: 4px 4px 0 var(--border);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 0.98rem;
+            line-height: 1.5;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        textarea:focus {
+            background: var(--accent-yellow);
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--border);
+        }
+
+        .upload-box {
+            margin: 25px 0 30px;
+            padding: 28px 20px;
+            text-align: center;
+            border: 3px dashed var(--border);
+            border-radius: 14px;
+            background: #FFF8E7;
+            box-shadow: 5px 5px 0 var(--border);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-box label {
+            display: block;
+            text-transform: none;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            max-width: 430px;
+            padding: 12px;
+            border: 3px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .file-name {
+            margin-top: 12px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .upload-box small {
+            display: block;
+            margin-top: 8px;
+            color: #444;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        @media (max-width: 600px) {
+            #form-container { padding: 20px; border-width: 3px; box-shadow: 5px 5px 0px var(--border); }
+            h1 { font-size: 1.4rem; }
+            th, td { padding: 10px 6px; font-size: 0.8rem; }
+            td:first-child { font-size: 0.85rem; }
+            .emoji-header { font-size: 1.2rem; }
+            input[type="radio"] { width: 26px; height: 26px; }
+            button { padding: 14px; font-size: 1rem; }
+            .reflection-card { grid-template-columns: 1fr; gap: 12px; padding: 14px; }
+            .question-number { width: 40px; height: 40px; font-size: 0.85rem; }
+            .question-content label { font-size: 0.9rem; }
+            textarea { font-size: 0.9rem; min-height: 95px; }
+            .upload-box { padding: 22px 14px; }
+        }
+    
+        /* =========================================================
+           RESPONSIVE MOBILE — optimasi khusus layar HP
+           ========================================================= */
+
+        html {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: 12px;
+            overflow-x: hidden;
+            align-items: flex-start;
+        }
+
+        #form-container {
+            width: 100%;
+            max-width: 750px;
+            min-width: 0;
+            margin: 0 auto;
+            padding: clamp(16px, 4vw, 40px);
+            border-width: 3px;
+            box-shadow: 6px 6px 0 var(--border);
+        }
+
+        h1 {
+            font-size: clamp(1.25rem, 6vw, 1.8rem);
+            line-height: 1.15;
+            overflow-wrap: anywhere;
+        }
+
+        p {
+            font-size: clamp(0.88rem, 3.8vw, 1rem);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            max-width: 100%;
+            font-size: clamp(0.65rem, 2.8vw, 0.8rem);
+            padding: 5px 10px;
+            margin-bottom: 12px;
+        }
+
+        #progress-container {
+            height: 14px;
+            margin-bottom: 22px;
+            border-width: 2px;
+            box-shadow: 2px 2px 0 var(--border);
+        }
+
+        #progress-bar {
+            border-right-width: 2px;
+        }
+
+        label {
+            font-size: 0.82rem;
+            line-height: 1.35;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            min-width: 0;
+            padding: 13px;
+            font-size: 1rem;
+            border-width: 2px;
+            border-radius: 9px;
+            box-shadow: 3px 3px 0 var(--border);
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            min-width: 0;
+            min-height: 115px;
+            padding: 12px;
+            font-size: 0.92rem;
+            line-height: 1.45;
+            border-width: 2px;
+            border-radius: 9px;
+            box-shadow: 3px 3px 0 var(--border);
+        }
+
+        .reflection-list {
+            width: 100%;
+            gap: 14px;
+            margin: 16px 0 24px;
+        }
+
+        .reflection-card {
+            width: 100%;
+            min-width: 0;
+            grid-template-columns: 38px minmax(0, 1fr);
+            gap: 10px;
+            padding: 12px;
+            border-width: 2px;
+            border-radius: 9px;
+            box-shadow: 3px 3px 0 var(--border);
+        }
+
+        .question-number {
+            width: 34px;
+            height: 34px;
+            border-width: 2px;
+            box-shadow: 2px 2px 0 var(--border);
+            font-size: 0.72rem;
+        }
+
+        .question-content {
+            min-width: 0;
+        }
+
+        .question-content label {
+            font-size: 0.88rem;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .upload-box {
+            width: 100%;
+            min-width: 0;
+            margin: 18px 0 24px;
+            padding: 20px 12px;
+            border-width: 2px;
+            border-radius: 10px;
+            box-shadow: 3px 3px 0 var(--border);
+        }
+
+        .upload-icon {
+            font-size: 2.4rem;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: 9px;
+            border-width: 2px;
+            font-size: 0.82rem;
+            overflow: hidden;
+        }
+
+        .file-name {
+            font-size: 0.82rem;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+
+        .upload-box small {
+            font-size: 0.72rem;
+            line-height: 1.35;
+        }
+
+        button {
+            width: 100%;
+            min-height: 48px;
+            padding: 13px 12px;
+            border-width: 2px;
+            border-radius: 9px;
+            box-shadow: 4px 4px 0 var(--border);
+            font-size: 0.9rem;
+            line-height: 1.25;
+            white-space: normal;
+        }
+
+        button:hover {
+            transform: none;
+            box-shadow: 4px 4px 0 var(--border);
+        }
+
+        button:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0 0 0 var(--border);
+        }
+
+        /* HP sangat kecil */
+        @media (max-width: 380px) {
+            body {
+                padding: 8px;
+            }
+
+            #form-container {
+                padding: 14px;
+                box-shadow: 4px 4px 0 var(--border);
+            }
+
+            #progress-container {
+                margin-bottom: 18px;
+            }
+
+            .reflection-card {
+                grid-template-columns: 1fr;
+            }
+
+            .question-number {
+                width: 32px;
+                height: 32px;
+            }
+
+            textarea {
+                min-height: 105px;
+            }
+
+            button {
+                font-size: 0.84rem;
+            }
+        }
+
+        /* Mencegah efek keyboard/viewport membuat layout melebar */
+        @media (max-width: 600px) {
+            .step {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .question-content,
+            .question-content label,
+            textarea,
+            input {
+                max-width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="form-container">
+    
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+    
+    <form id="student-form">
+        <!-- STEP 1: IDENTITAS -->
+        <div class="step active" id="step-1">
+            <div class="badge">REFLEKSI PEMBELAJARAN</div>
+            <h1>Siapa Kamu? 👀</h1>
+            <p>Isi identitasmu terlebih dahulu sebelum mengerjakan jurnal refleksi.</p>
+
+            <label for="nama">Nama Lengkap</label>
+            <input type="text" id="nama" name="nama" placeholder="Ketik namamu di sini..." required>
+
+            <label for="absen">Nomor Absen</label>
+            <input type="number" id="absen" name="absen" placeholder="Contoh: 15" required>
+
+            <button type="button" class="btn-next" onclick="nextStep(1)">Lanjut ke Refleksi 🚀</button>
+        </div>
+
+        <!-- STEP 2: JURNAL REFLEKSI SESUAI RPM -->
+        <div class="step" id="step-2">
+            <div class="badge">JURNAL REFLEKSI MANDIRI</div>
+            <h1>Refleksi Diri 🧠</h1>
+            <p>
+                Tujuan refleksi: menyadari proses berpikir dan mengukur tingkat
+                self-efficacy (keyakinan diri) tanpa bergantung penuh pada konfirmasi guru.
+                Jawablah dengan jujur berdasarkan proses belajarmu.
+            </p>
+
+            <div class="reflection-list">
+                <div class="reflection-card">
+                    <div class="question-number">01</div>
+                    <div class="question-content">
+                        <label for="ref_ordo">
+                            Apakah aku sudah mampu menentukan ordo dan elemen matriks dengan tepat?
+                        </label>
+                        <textarea id="ref_ordo" name="ref_ordo" rows="4"
+                            placeholder="Tuliskan jawaban dan alasanmu..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="reflection-card">
+                    <div class="question-number">02</div>
+                    <div class="question-content">
+                        <label for="ref_variabel">
+                            Bagaimana cara aku membuktikan bahwa nilai variabel pada kesamaan matriks yang aku kerjakan sudah benar?
+                        </label>
+                        <textarea id="ref_variabel" name="ref_variabel" rows="4"
+                            placeholder="Jelaskan cara yang kamu gunakan..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="reflection-card">
+                    <div class="question-number">03</div>
+                    <div class="question-content">
+                        <label for="ref_yakin">
+                            Seberapa yakin aku dengan hasil jawabanku sendiri sebelum diperiksa oleh guru atau teman?
+                        </label>
+                        <textarea id="ref_yakin" name="ref_yakin" rows="4"
+                            placeholder="Ceritakan tingkat keyakinanmu dan alasannya..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="reflection-card">
+                    <div class="question-number">04</div>
+                    <div class="question-content">
+                        <label for="ref_tindak_lanjut">
+                            Apa yang akan aku lakukan agar lebih yakin terhadap proses berpikirku pada materi selanjutnya?
+                        </label>
+                        <textarea id="ref_tindak_lanjut" name="ref_tindak_lanjut" rows="4"
+                            placeholder="Tuliskan rencana atau langkah yang akan kamu lakukan..." required></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-next" onclick="nextStep(2)">Lanjut ke Unggah Kuis 📎</button>
+        </div>
+
+        <!-- STEP 3: UNGGAH KUIS -->
+        <div class="step" id="step-3">
+            <div class="badge">DOKUMENTASI KUIS</div>
+            <h1>Unggah Kuis 📎</h1>
+            <p>
+                Unggah berkas kuis yang telah kamu kerjakan. Bagian ini dipertahankan
+                sebagai tempat dokumentasi kuis.
+            </p>
+
+            <div class="upload-box">
+                <div class="upload-icon">📄</div>
+                <label for="kuis">Pilih File Kuis</label>
+                <input type="file" id="kuis" name="kuis"
+                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
+                <div id="file-name" class="file-name">Belum ada file yang dipilih.</div>
+                <small>Format: PDF, DOC, DOCX, JPG, JPEG, atau PNG.</small>
+            </div>
+
+            <button type="submit" id="submit-btn" class="btn-submit">Kirim Refleksi & Kuis 🎯</button>
+        </div>
+    </form>
+
+    <!-- PESAN SUKSES -->
+    <div id="success-msg">
+        <div class="success-box">
+            <span class="success-icon">🎉</span>
+            <h1>MISI SELESAI!</h1>
+            <p>Refleksimu sudah tercatat di sistem. Terima kasih sudah belajar dengan hebat hari ini. Selamat beristirahat!</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbwLsSj4HX1gCltOgZfKt3pEG8yphINYpJ8sq5Nm7awcw_lDphNOUQmhaVI3HjbKfk_u_w/exec'; 
+    
+    const form = document.getElementById('student-form');
+    const quizInput = document.getElementById('kuis');
+    const fileName = document.getElementById('file-name');
+
+    quizInput.addEventListener('change', () => {
+        if (quizInput.files && quizInput.files.length > 0) {
+            fileName.textContent = `File dipilih: ${quizInput.files[0].name}`;
+            quizInput.style.borderColor = "var(--border)";
+        } else {
+            fileName.textContent = "Belum ada file yang dipilih.";
+        }
+    });
+
+    function nextStep(currentStep) {
+        const currentDOM = document.getElementById(`step-${currentStep}`);
+        const inputs = currentDOM.querySelectorAll('input[required], textarea[required]');
+        let isValid = true;
+
+        inputs.forEach(input => {
+            if (input.type === 'file') {
+                if (!input.files || input.files.length === 0) {
+                    input.style.borderColor = "#FF3366";
+                    isValid = false;
+                } else {
+                    input.style.borderColor = "var(--border)";
+                }
+            } else if (!input.value.trim()) {
+                input.style.borderColor = "#FF3366";
+                input.style.backgroundColor = "#FFF0F3";
+                isValid = false;
+            } else {
+                input.style.borderColor = "var(--border)";
+                input.style.backgroundColor = "#FFF";
+            }
+        });
+
+        if (isValid) {
+            currentDOM.classList.remove('active');
+            const nextDOM = document.getElementById(`step-${currentStep + 1}`);
+            if (nextDOM) nextDOM.classList.add('active');
+
+            const progress = currentStep === 1 ? '33.33%' : '66.66%';
+            document.getElementById('progress-bar').style.width = progress;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            alert("⚠️ Lengkapi semua bagian terlebih dahulu.");
+        }
+    }
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        
+        // Validasi jurnal refleksi dan file kuis.
+        const reflectionFields = form.querySelectorAll('#step-2 textarea[required]');
+        const quizFile = document.getElementById('kuis');
+
+        for (const field of reflectionFields) {
+            if (!field.value.trim()) {
+                alert("⚠️ Semua pertanyaan refleksi harus dijawab.");
+                field.focus();
+                return;
+            }
+        }
+
+        if (!quizFile.files || quizFile.files.length === 0) {
+            alert("⚠️ Silakan unggah file kuis terlebih dahulu.");
+            quizFile.focus();
+            return;
+        }
+
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = true; 
+        btn.innerText = "MENGIRIM DATA... ⏳";
+        btn.style.backgroundColor = "#CCCCCC";
+
+        fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+            .then(response => {
+                form.style.display = 'none';
+                document.getElementById('success-msg').style.display = 'block';
+                document.getElementById('progress-bar').style.width = '100%';
+                document.getElementById('progress-bar').style.backgroundColor = 'var(--secondary)';
+            })
+            .catch(error => {
+                alert('❌ Gagal mengirim! Cek koneksi internetmu dan coba klik kirim lagi.');
+                btn.disabled = false; 
+                btn.innerText = "KIRIM SEKARANG 🎯";
+                btn.style.backgroundColor = "var(--secondary)";
+            });
+    });
+</script>
+
+</body>
+</html>
